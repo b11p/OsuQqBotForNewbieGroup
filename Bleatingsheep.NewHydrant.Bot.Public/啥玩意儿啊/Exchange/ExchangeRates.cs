@@ -52,7 +52,15 @@ namespace Bleatingsheep.NewHydrant.啥玩意儿啊.Exchange
             return await memoryCache.GetOrCreateAsync(new ExchangeCacheKey(@base), async e =>
             {
                 e.AbsoluteExpirationRelativeToNow = new TimeSpan(1, 0, 0);
-                return await exchangeRate.GetExchangeRates(@base);
+                try
+                {
+                    return await exchangeRate.GetExchangeRates(@base);
+                }
+                catch (Exception)
+                {
+                    // 主数据源不可用时再试一次备用数据源，仍失败则由调用方处理。
+                    return await exchangeRate.GetExchangeRatesFromBackup(@base);
+                }
             });
         }
 
